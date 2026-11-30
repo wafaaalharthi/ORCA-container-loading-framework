@@ -1,7 +1,7 @@
 'use strict';
 /* ============================================================
    model.js — containers, SH-102 demo data, IDs, input checks,
-   recorded engine results and the ILLUSTRATIVE placement routine.
+   recorded engine results and the illustrative placement routine.
    Units: UI in cm, layout in mm. x = length (back wall x=0, door x=L),
    y = width, z = height.
    ============================================================ */
@@ -104,7 +104,7 @@ function shipmentTotals(ship) {
 const groupVolume = g => (+g.l * +g.w * +g.h) / 1e6; // m3 per box
 
 /* ============================================================
-   Illustrative placement routine (NOT the Dart engine).
+   Illustrative placement routine (not the Dart engine).
    Extreme-point heuristic with allowed orientations, door fit,
    collision-free positions, floor or 100 % support, floor-only,
    fragile / stacking permissions, payload and load-bearing limits.

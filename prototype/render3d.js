@@ -1,8 +1,7 @@
 'use strict';
 /* ============================================================
-   render3d.js — Canvas 2D renderer with true 3D perspective
-   projection, near-plane clipping, painter ordering of axis-aligned
-   boxes by separating planes, and box IDs printed on box faces.
+   render3d.js — 3D view on a 2D canvas: perspective projection,
+   drawing order of the boxes, and box IDs on the faces.
    ============================================================ */
 const Scenes = (() => {
   const scenes = new Set();
