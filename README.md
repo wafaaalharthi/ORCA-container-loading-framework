@@ -7,14 +7,17 @@ University of Jeddah · Supervisor: Dr. Enas Jambi · Fall 2026
 | Folder | What it is |
 |---|---|
 | `flutter_app/lib` | Flutter application (Dart): screens, domain logic, SQLite data layer |
-| `flutter_app/packages/container_loading` | Loading engine (pure Dart): 6 algorithms, independent validator, metrics, 67 unit tests, benchmark runner |
+| `flutter_app/packages/container_loading` | Loading engine (Dart package): 6 algorithms, independent validator, metrics, 67 unit tests, benchmark runner |
 | `flutter_app/test` | Integration test (`planning_test.dart`) |
 | `prototype` | Interactive design prototype (HTML/CSS/JavaScript) |
 | `analysis` | Statistical analysis script (Python) and result tables |
 | `sample_data` | SH-102 sample (xlsx/csv) and the collected dataset workbook |
 
-## Run the app
-Requires Flutter 3.47+ and an Android emulator or device.
+## Install the app
+An Android build (APK) is attached to the latest release under **Releases** on this repository page. Download it to an Android phone or drag it onto a running emulator to install.
+
+## Run the app from source
+Requires Flutter 3.47+ and an Android emulator or device. Run these commands inside `flutter_app`:
 ```bash
 flutter create --platforms=android .   # only if android/ is incomplete; keeps lib/ untouched
 flutter pub get
