@@ -277,7 +277,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
           OutlineAppButton(
             label: '${context.tr('unplacedBoxes')} (${o.unplaced.length})',
             icon: Icons.report_gmailerrorred,
-            onPressed: () => _push(UnplacedScreen(unplaced: o.unplaced, groups: byCode)),
+            onPressed: () => _push(UnplacedScreen(
+              shipment: s,
+              groupList: _groups,
+              outcome: o,
+              onSwapped: (id) => Navigator.of(context)
+                  .pushReplacement(MaterialPageRoute(builder: (_) => ResultsScreen(planId: id))),
+            )),
           ),
           const SizedBox(height: 8),
           OutlineAppButton(
@@ -479,57 +485,196 @@ class _PlanViewerScreenState extends State<PlanViewerScreen> {
   }
 }
 
-/// Boxes left out of the plan, each with its reason.
-class UnplacedScreen extends StatelessWidget {
-  final Map<String, String> unplaced;
-  final Map<String, BoxGroup> groups;
-  const UnplacedScreen({super.key, required this.unplaced, required this.groups});
+/// Boxes left out of the plan, each with its reason. A box left out because the
+/// container was full can be swapped in for boxes chosen from the plan.
+class UnplacedScreen extends StatefulWidget {
+  final Shipment shipment;
+  final List<BoxGroup> groupList;
+  final PlanOutcome outcome;
+  final ValueChanged<int> onSwapped; // id of the new plan
+  const UnplacedScreen(
+      {super.key, required this.shipment, required this.groupList, required this.outcome, required this.onSwapped});
+
+  @override
+  State<UnplacedScreen> createState() => _UnplacedScreenState();
+}
+
+class _UnplacedScreenState extends State<UnplacedScreen> {
+  bool _running = false;
+
+  Future<void> _swap(String boxId) async {
+    final out = await showModalBottomSheet<Set<String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.panel,
+      builder: (_) => _SwapSheet(boxId: boxId, placed: widget.outcome.placed),
+    );
+    if (out == null || out.isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final app = AppScope.read(context);
+    setState(() => _running = true);
+    try {
+      final r = await runSwap(widget.shipment, widget.groupList, widget.outcome, boxId, out);
+      if (!r.ok) {
+        messenger.showSnackBar(SnackBar(content: Text(app.t('swapFailed'))));
+        return;
+      }
+      final id = await PlanRepository().insert(widget.shipment, r.outcome);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      widget.onSwapped(id);
+      messenger.showSnackBar(SnackBar(content: Text(app.t('swapDone', {'id': boxId}))));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(app.t('planFailed', {'e': e.toString()}))));
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final items = unplaced.entries.toList();
+    final groups = {for (final g in widget.groupList) g.code: g};
+    final items = widget.outcome.unplaced.entries.toList();
     return Scaffold(
       appBar: AppBar(title: Text('${context.tr('unplacedBoxes')} (${items.length})')),
-      body: items.isEmpty
-          ? EmptyState(icon: Icons.check_circle_outline, text: context.tr('noUnplaced'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: items.length,
-              itemBuilder: (context, i) {
-                final e = items[i];
-                final code = e.key.split('-').length >= 2 ? e.key.split('-')[1] : '';
-                final g = groups[code];
-                return AppCard(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
+      body: Stack(
+        children: [
+          items.isEmpty
+              ? EmptyState(icon: Icons.check_circle_outline, text: context.tr('noUnplaced'))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: items.length,
+                  itemBuilder: (context, i) {
+                    final e = items[i];
+                    final code = e.key.split('-').length >= 2 ? e.key.split('-')[1] : '';
+                    final g = groups[code];
+                    final canSwap = e.value == 'reason_engineNotLoaded' && widget.outcome.placed.isNotEmpty;
+                    return AppCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 12,
+                            height: 12,
+                            margin: const EdgeInsets.only(top: 4),
+                            decoration:
+                                BoxDecoration(color: AppColors.group(code), borderRadius: BorderRadius.circular(3)),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(e.key,
+                                    textDirection: TextDirection.ltr,
+                                    style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700)),
+                                if (g != null)
+                                  Text(g.contents.isEmpty ? context.tr('kind_${g.kind}') : g.contents,
+                                      style: const TextStyle(fontSize: 12.5)),
+                                Text(context.tr(e.value), style: const TextStyle(color: AppColors.warn, fontSize: 12.5)),
+                              ],
+                            ),
+                          ),
+                          if (canSwap)
+                            TextButton.icon(
+                              onPressed: _running ? null : () => _swap(e.key),
+                              icon: const Icon(Icons.swap_horiz, size: 18),
+                              label: Text(context.tr('swapIn')),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+          if (_running)
+            Container(
+              color: Colors.black54,
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 12),
+                  Text(context.tr('swapRunning')),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom sheet: choose the loaded boxes to take out for [boxId].
+class _SwapSheet extends StatefulWidget {
+  final String boxId;
+  final List<PlanBox> placed;
+  const _SwapSheet({required this.boxId, required this.placed});
+
+  @override
+  State<_SwapSheet> createState() => _SwapSheetState();
+}
+
+class _SwapSheetState extends State<_SwapSheet> {
+  final _chosen = <String>{};
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final list = [
+      for (final b in widget.placed)
+        if (_query.isEmpty || b.id.toLowerCase().contains(_query.toLowerCase())) b,
+    ];
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.tr('swapTitle', {'id': widget.boxId}),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(context.tr('swapHint', {'id': widget.boxId}), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              const SizedBox(height: 8),
+              TextField(
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.tr('swapSearch')),
+                onChanged: (v) => setState(() => _query = v.trim()),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: list.length,
+                  itemBuilder: (context, i) {
+                    final b = list[i];
+                    return CheckboxListTile(
+                      dense: true,
+                      value: _chosen.contains(b.id),
+                      onChanged: (v) => setState(() => v == true ? _chosen.add(b.id) : _chosen.remove(b.id)),
+                      title: Text(b.id,
+                          textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace')),
+                      secondary: Container(
                         width: 12,
                         height: 12,
-                        margin: const EdgeInsets.only(top: 4),
-                        decoration: BoxDecoration(color: AppColors.group(code), borderRadius: BorderRadius.circular(3)),
+                        decoration:
+                            BoxDecoration(color: AppColors.group(b.group), borderRadius: BorderRadius.circular(3)),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.key,
-                                textDirection: TextDirection.ltr,
-                                style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700)),
-                            if (g != null)
-                              Text(g.contents.isEmpty ? context.tr('kind_${g.kind}') : g.contents,
-                                  style: const TextStyle(fontSize: 12.5)),
-                            Text(context.tr(e.value), style: const TextStyle(color: AppColors.warn, fontSize: 12.5)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _chosen.isEmpty ? null : () => Navigator.pop(context, _chosen),
+                icon: const Icon(Icons.swap_horiz),
+                label: Text(context.tr('swapRun', {'n': '${_chosen.length}'})),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

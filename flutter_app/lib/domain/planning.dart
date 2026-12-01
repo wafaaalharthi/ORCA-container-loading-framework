@@ -153,3 +153,66 @@ Future<PlanOutcome> runPlan(Shipment s, List<BoxGroup> groups, String mode) asyn
     issues: m['issues'] as int,
   );
 }
+
+/// Result of swapping one unplaced box into a plan.
+class SwapResult {
+  final PlanOutcome outcome;
+  final bool ok; // the new box and every kept box are in the plan
+  const SwapResult(this.outcome, this.ok);
+}
+
+/// Plans again with [swapIn] added and [swapOut] removed. Only the boxes of the
+/// current plan (minus [swapOut]) and [swapIn] are given to the engine.
+Future<SwapResult> runSwap(
+    Shipment s, List<BoxGroup> groups, PlanOutcome base, String swapIn, Set<String> swapOut) async {
+  final (lc, idMap, groupOf) = buildCase(s, groups);
+  final keep = {for (final b in base.placed) b.id}..removeAll(swapOut);
+  final wanted = {...keep, swapIn};
+  final sub = eng.LoadingCase(
+    id: lc.id,
+    source: lc.source,
+    group: lc.group,
+    container: lc.container,
+    boxes: [for (final b in lc.boxes) if (wanted.contains(idMap[b.id])) b],
+    options: lc.options,
+  );
+  final algorithm = kAlgorithmFor[base.mode]!;
+  final budget = kBudgetFor[base.mode]!;
+  final r = await Isolate.run(() => eng.planLoad(sub, algorithm: algorithm, budget: budget));
+
+  final placed = [
+    for (final p in r.plan.placed)
+      PlanBox(idMap[p.box.id]!, groupOf[p.box.id]!, p.x, p.y, p.z, p.dx, p.dy, p.dz),
+  ];
+  final placedIds = {for (final b in placed) b.id};
+
+  final unplaced = <String, String>{};
+  for (final g in groups) {
+    for (final id in g.boxIds(s.code)) {
+      if (placedIds.contains(id)) continue;
+      if (swapOut.contains(id)) {
+        unplaced[id] = 'reason_swappedOut';
+      } else if (id != swapIn && base.unplaced.containsKey(id)) {
+        unplaced[id] = base.unplaced[id]!;
+      } else {
+        unplaced[id] = 'reason_engineNotLoaded';
+      }
+    }
+  }
+
+  final m = r.metrics;
+  final outcome = PlanOutcome(
+    mode: base.mode,
+    algorithm: algorithm,
+    placed: placed,
+    unplaced: unplaced,
+    total: base.total,
+    utilization: (m['utilization_pct'] as num).toDouble(),
+    weightKg: (m['loaded_weight_kg'] as num).toDouble(),
+    timeMs: (m['runtime_s'] as num).toDouble() * 1000,
+    blockingPct: (m['priority_inversion_pct'] as num?)?.toDouble(),
+    valid: m['valid'] as bool,
+    issues: m['issues'] as int,
+  );
+  return SwapResult(outcome, placedIds.containsAll(wanted));
+}
