@@ -1,7 +1,15 @@
-# Container Loading Decision Support – Group 8 (Senior Project 1)
+# Improving Container Space Utilization and Loading Efficiency Through Intelligent Decision Support
 
-Improving Container Space Utilization and Loading Efficiency Through Intelligent Decision Support.
-University of Jeddah · Supervisor: Dr. Enas Jambi · Fall 2026
+**Senior Project 1 — Group 8** | **Fall 2026**  
+**Major:** Computer Science  
+**Department:** Department of Computer Science and Artificial Intelligence  
+**College:** College of Computer Science and Engineering, University of Jeddah  
+
+---
+
+### Project Team & Supervision
+* **Team Members:** Wafaa Alharthi, Ghadah AlGhamdi, Raghad Karkadan, Raneem Mohammed, Hasnaa Alqarni
+* **Supervisor:** Dr. Enas Jambi
 
 ## Contents
 | Folder | What it is |
