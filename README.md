@@ -1,5 +1,7 @@
 # Improving Container Space Utilization and Loading Efficiency Through Intelligent Decision Support
 
+ORCA – Optimized Recognition and Container Arrangement: a decision-support framework for container loading.
+
 **Senior Project 1 — Group 8** | **Fall 2026**  
 **Major:** Computer Science  
 **Department:** Department of Computer Science and Artificial Intelligence  
