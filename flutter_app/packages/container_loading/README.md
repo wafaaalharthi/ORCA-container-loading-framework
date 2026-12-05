@@ -1,81 +1,82 @@
-# Container Loading Engine
+# محرك تخطيط تحميل الحاويات — Container Loading Engine
 
-Dart package with the loading algorithms, the constraint validator and the plan metrics. It has no Flutter dependency, so the same code runs inside the Android app and in the benchmark runner.
+مكتبة Dart نقية (بدون Flutter) تشتغل في تطبيق الأندرويد وفي اختبار المقارنة بنفس الكود.
 
-## Run
+## التشغيل (من Terminal داخل Android Studio)
 
-From a terminal inside this folder:
+افتحي المجلد `container_loading` في Android Studio (File ← Open)، وبعدها من تبويب **Terminal** تحت:
 
 ```bash
-dart pub get                          # once (needs internet)
-dart test                             # unit tests
-dart run bin/benchmark.dart --quick   # quick algorithm comparison
+dart pub get                          # مرة وحدة فقط (يحتاج إنترنت)
+dart test                             # الاختبارات، لازم تطلع كلها All tests passed
+dart run bin/benchmark.dart --quick   # المقارنة السريعة
 ```
 
-- `dart test` takes about 2–4 minutes.
-- The quick comparison runs 206 cases with all six algorithms, 2 s per run. Deterministic algorithms run once per case and the two randomised ones (Multi-Start, BRKGA) run with 3 seeds, so one quick run is 206 × 10 = 2,060 runs. The first printed line gives an upper estimate of the total time.
-- Results are written to `results/`:
-  - `runs.csv` – one line per run
-  - `summary_by_group.csv` – averages per case group and algorithm
-  - `plans/` – loading plans for the real cases and the scenarios (JSON)
+- `dart test` ياخذ تقريبًا 2–4 دقائق.
+- المقارنة السريعة: 206 حالات × 5 خوارزميات، ثانيتين لكل تشغيل. في أول سطر يطبع لك تقدير أقصى للمدة. الجهاز يقدر يشتغل عادي، بس لا تقفلين اللابتوب.
+- لما يخلص، يطلع مجلد **`results`**، ارسليه كامل (اضغطيه zip):
+  - `runs.csv` — سطر لكل تشغيل
+  - `summary_by_group.csv` — المتوسطات لكل مجموعة ولكل خوارزمية
+  - `plans/` — خطط التحميل للحالات الحقيقية والسيناريوهات (JSON)
 
-### More options
+### خيارات إضافية
 
 ```bash
-dart run bin/benchmark.dart --full                      # all 1,564 cases, 5 s, 5 seeds (several hours)
-dart run bin/benchmark.dart --quick --groups SCN,REAL   # scenarios and real cases only
-dart run bin/benchmark.dart --quick --workers 2         # fewer parallel runs
+dart run bin/benchmark.dart --full                      # كل الحالات (1564)، 5 ثواني، 5 بذور — عدة ساعات
+dart run bin/benchmark.dart --quick --groups SCN,REAL   # بس السيناريوهات والحالات الحقيقية
+dart run bin/benchmark.dart --quick --workers 2         # لو الجهاز ثقل
 dart run bin/benchmark.dart --quick --algorithms beam_search,multi_start
 ```
 
-## Demo shipment SH-102
+
+## شحنة الديمو SH-102
 
 ```bash
 dart run bin/sh102.dart
 ```
 
-Runs Block-Building, Beam Search and Wall-Building on SH-102 (121 boxes, 20GP container) with a 5 s budget and prints utilization, loaded boxes, time, priority inversions and the validator result. Plans are saved in `results/sh102/`.
+يشغّل Block-Building وBeam Search وWall-Building على شحنة SH-102 (121 صندوق، حاوية 20GP) بميزانية 5 ثواني، ويطبع الاستغلال وعدد الصناديق والزمن ونسبة صناديق تعيق التفريغ ونتيجة المدقق. الخطط تنحفظ في `results/sh102/`.
 
-## Algorithms
+## الخوارزميات
 
-| Name in code | Algorithm | Deterministic |
+| الاسم في الكود | الخوارزمية | ثابتة؟ |
 |---|---|---|
-| `single_start` | Single-Start Extreme Points | Yes |
-| `multi_start` | Multi-Start Extreme Points | No |
-| `brkga` | Biased Random-Key Genetic Algorithm | No |
-| `block_building` | Block-Building | Yes |
-| `beam_search` | Beam Search over blocks | Yes |
-| `wall_building` | Wall-Building, manual-style simulation (George & Robinson, 1980) | Yes |
+| `single_start` | Single-Start Extreme Points | نعم (تشتغل مرة وحدة) |
+| `multi_start` | Multi-Start Extreme Points | لا (3 بذور في السريع) |
+| `brkga` | Biased Random-Key Genetic Algorithm | لا |
+| `block_building` | Block-Building | نعم |
+| `beam_search` | Beam Search فوق الكتل | نعم |
+| `wall_building` | Wall-Building: محاكاة الأسلوب اليدوي (George & Robinson, 1980) | نعم |
 
-All algorithms get the same time budget. The iterative ones (Multi-Start, BRKGA, Beam Search) run until the budget is used; the others build one plan and finish early.
+**كل الخوارزميات تاخذ نفس الميزانية الزمنية.** الخوارزميات التكرارية (Multi-Start وBRKGA وBeam Search) تستمر لين يخلص الوقت. أما الثابتة فتخلص بدري لأنها تبني خطة وحدة.
 
-## Constraints
+## القيود المطبقة
 
-| Level | Constraint | Note |
+| النوع | القيد | ملاحظة |
 |---|---|---|
-| Container | Inside the container, no overlap | |
-| Container | Maximum payload | |
-| Container | Door opening | The box enters straight, so its cross-section must fit the door |
-| Box | Allowed orientations | |
-| Box | Floor only | |
-| Box | Stacking allowed, same type / other type on top | |
-| Box | Fragile | Nothing on top of a fragile box (off for MAX-D, whose source separates fragility from stacking) |
-| Plan | Full support | 100% of the base rests on the floor or on box tops |
-| Plan | Load-bearing (kg/cm²) | WT, MD and scenario SC-11; load is passed down to the boxes below |
-| Plan | Unloading priority | Second objective after utilization; priority 1 is unloaded first, so it should be nearest the door |
+| الحاوية | الاحتواء وعدم التداخل | |
+| الحاوية | الحمولة القصوى | |
+| الحاوية | مقاس فتحة الباب | الصندوق يدخل مستقيم، والمقطع (العرض × الارتفاع) لازم يكون أصغر من الباب |
+| الصندوق | الاتجاهات المسموحة | |
+| الصندوق | على الأرض فقط | |
+| الصندوق | قابلية التكديس فوقه، ونفس النوع / نوع مختلف | |
+| الصندوق | الهشاشة | ما ينحط فوق الهش شي (يتعطل للحالة MAX-D لأن مصدرها يفصل الهشاشة عن منع التكديس) |
+| الخطة | الدعم الكامل | قاعدة الصندوق لازم تكون مدعومة 100% من الأرض أو من أسطح الصناديق تحته |
+| الخطة | التحمّل (kg/cm²) | للحالات WT وMD والسيناريو SC-11، والحمل ينتقل للصناديق اللي تحت |
+| الخطة | أولوية التفريغ | **معيار ثاني** بعد الاستغلال. الأولوية 1 تتفرّغ أول، فلازم تكون أقرب للباب |
 
-**Coordinates:** x runs along the container length; x = 0 is the back wall and the door is at x = length. The order of placements is the loading order (back wall to door).
+**نظام الإحداثيات:** x على طول الحاوية، و x = 0 هو الجدار الخلفي، والباب عند x = الطول. ترتيب الصناديق في الخطة هو نفسه ترتيب التحميل الفعلي (من الخلف للباب).
 
-Every plan is re-checked by an independent validator (`validatePlan`) after the algorithm finishes. A plan that breaks any constraint is marked INVALID and left out of the ranking.
+**كل خطة يعيد فحصها مدقق مستقل** (`validatePlan`) بعد ما تخلص الخوارزمية. لو أي خطة خالفت قيد، تنحسب **INVALID** وتستبعد من الترتيب.
 
-## Use in Flutter
+## الاستخدام داخل Flutter
 
-In the app's `pubspec.yaml`:
+في `pubspec.yaml` حق التطبيق:
 
 ```yaml
 dependencies:
   container_loading:
-    path: packages/container_loading
+    path: ../container_loading
 ```
 
 ```dart
@@ -83,14 +84,15 @@ import 'package:container_loading/container_loading.dart';
 
 final result = planLoad(myCase, algorithm: 'beam_search', budget: const Duration(seconds: 5));
 print(result.metrics['utilization_pct']);
+for (final p in result.plan.placed) { /* p.x, p.y, p.z, p.dx, p.dy, p.dz للرسم الثلاثي الأبعاد */ }
 ```
 
-Planning is heavy, so the app runs it with `Isolate.run(() => planLoad(...))` to keep the interface responsive.
+الحساب ثقيل، فشغّليه في الخلفية بـ `Isolate.run(() => planLoad(...))` عشان الواجهة ما تعلّق.
 
-## Data
+## البيانات
 
-`tool/prepare_data.py` converts `Sea_Container_Loading_Data.xlsx` into the JSON files in `data/`:
+الملف `tool/prepare_data.py` يحوّل `Sea_Container_Loading_Data.xlsx` لملفات JSON الموجودة في `data/`:
 
-- `cases_quick.json`: the first 10 cases of each BR1–7 and WT1–7 group, 3 two-destination and 3 five-destination cases from each MD group, every real case with full box details, and 11 constraint scenarios.
-- `cases_full.json`: all 1,564 cases.
-- Real cases without inside container dimensions use the Hapag-Lloyd equipment profiles (20 ft, 40 ft, 40HC); this is noted in each case's `notes`.
+- `cases_quick.json`: من كل مجموعة BR1–7 وWT1–7 أول 10 حالات، ومن كل مجموعة MD أول 3 حالات بوجهتين و3 بخمس وجهات، وكل الحالات الحقيقية اللي فيها تفاصيل الصناديق، و11 سيناريو للقيود.
+- `cases_full.json`: كل الحالات (1564).
+- الحالات الحقيقية اللي ما فيها أبعاد داخلية للحاوية تستخدم مواصفات Hapag-Lloyd (20 قدم، 40 قدم، 40HC)، ومكتوب هالافتراض في `notes` لكل حالة.

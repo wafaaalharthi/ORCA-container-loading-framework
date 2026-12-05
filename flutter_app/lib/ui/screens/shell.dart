@@ -47,7 +47,7 @@ class _ShellState extends State<Shell> {
                 children: [
                   _Logo(),
                   SizedBox(width: 10),
-                  Text('Senior Project 1', textDirection: TextDirection.ltr),
+                  Text('ORCA', textDirection: TextDirection.ltr),
                 ],
               )
             : Text(context.tr(titles[_tab])),
@@ -86,10 +86,15 @@ class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(gradient: AppColors.gradient, borderRadius: BorderRadius.circular(9)),
-      child: const Icon(Icons.view_in_ar, size: 19, color: Colors.white),
+      width: 34,
+      height: 34,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.panel,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Image.asset('assets/orca_whale.png', fit: BoxFit.contain),
     );
   }
 }

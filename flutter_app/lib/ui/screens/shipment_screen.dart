@@ -149,18 +149,28 @@ class _ShipmentScreenState extends State<ShipmentScreen> {
           Row(
             children: [
               Expanded(
-                child: OutlineAppButton(
+                child: _InputOption(
                   label: context.tr('addGroup'),
-                  icon: Icons.add,
-                  onPressed: () => _push(GroupEditorScreen(shipmentId: s.id, existing: _groups)),
+                  icon: Icons.edit_note,
+                  onTap: () => _push(GroupEditorScreen(shipmentId: s.id, existing: _groups)),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: OutlineAppButton(
+                child: _InputOption(
                   label: context.tr('importFile'),
                   icon: Icons.upload_file,
-                  onPressed: () => _push(ImportScreen(shipmentId: s.id, existing: _groups)),
+                  onTap: () => _push(ImportScreen(shipmentId: s.id, existing: _groups)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _InputOption(
+                  label: context.tr('cameraOption'),
+                  icon: Icons.photo_camera_outlined,
+                  badge: context.tr('soon'),
+                  onTap: () => ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(context.tr('cameraSoon')))),
                 ),
               ),
             ],
@@ -345,4 +355,64 @@ Future<bool> confirmDialog(BuildContext context, String message, String confirmL
     ),
   );
   return ok ?? false;
+}
+
+/// One way of adding boxes: manual entry, file import or camera (planned).
+class _InputOption extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final String? badge;
+  final VoidCallback onTap;
+  const _InputOption({required this.label, required this.icon, required this.onTap, this.badge});
+
+  @override
+  Widget build(BuildContext context) {
+    final soon = badge != null;
+    return Material(
+      color: AppColors.panel.withValues(alpha: 0.7),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: SizedBox(
+          height: 92,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 26, color: soon ? AppColors.muted : AppColors.cyan),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    color: soon ? AppColors.muted : AppColors.text,
+                  ),
+                ),
+                if (soon) ...[
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.cyan.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(badge!, style: const TextStyle(fontSize: 10.5, color: AppColors.cyan)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

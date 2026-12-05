@@ -1,51 +1,77 @@
-# Improving Container Space Utilization and Loading Efficiency Through Intelligent Decision Support
+# ORCA – Optimized Recognition and Container Arrangement
 
-ORCA – Optimized Recognition and Container Arrangement: a decision-support framework for container loading.
+**A decision-support framework for container loading.** ORCA takes a shipment of boxes, recognizes and checks their dimensions, and recommends a feasible, verified arrangement inside a standard container. It respects physical and unloading requirements: door clearance, payload, allowed orientations, floor-only items, full support, stacking limits and unloading order.
 
-**Senior Project 1 — Group 8** | **Fall 2026**  
-**Major:** Computer Science  
-**Department:** Department of Computer Science and Artificial Intelligence  
-**College:** College of Computer Science and Engineering, University of Jeddah  
+Senior Project 1 · Group 8 · Computer Science, University of Jeddah · Supervisor: Dr. Enas Jambi · Fall 2026
 
 ---
 
-### Project Team & Supervision
-* **Team Members:** Wafaa Alharthi, Ghadah AlGhamdi, Raghad Karkadan, Raneem Mohammed, Hasnaa Alqarni
-* **Supervisor:** Dr. Enas Jambi
+## The framework
 
-## Contents
-| Folder | What it is |
+ORCA is organized as three layers, and every plan passes through all three.
+
+| Layer | What it does |
 |---|---|
-| `flutter_app/lib` | Flutter application (Dart): screens, domain logic, SQLite data layer |
-| `flutter_app/packages/container_loading` | Loading engine (Dart package): 6 algorithms, independent validator, metrics, 67 unit tests, benchmark runner |
-| `flutter_app/test` | Integration test (`planning_test.dart`) |
+| **1. Input** | Box data enters through three channels: **manual entry**, **camera measurement**, or **file import** (Excel/CSV). Each entry is validated, and invalid groups are shown for review before planning. |
+| **2. Arrangement engine** | Two planning modes. **Instant plan** uses Block-Building and returns in about 0.1 s. **Optimized plan** uses Beam Search with an adaptive beam width (2 → 256) within a 30 s budget. Every plan is then checked by an **independent validator**: duplicates, bounds, door, payload, orientation, floor-only, overlap, full support and stacking. |
+| **3. Output** | Step-by-step 3D loading guide, list of boxes not loaded with a swap option, comparison with a manual-style (Wall-Building) plan, and PDF/CSV reports. Plans are saved locally with their history. |
+
+## Results
+
+| Evaluation | Result |
+|---|---|
+| 6 algorithms on 206 loading cases (182 benchmark instances, 13 real, 11 designed), 2,060 runs | Beam Search ranked first with **81.7%** mean utilization on the 182 benchmark instances, **+17.6 pp** over the manual-style baseline (Friedman χ² = 615.8, p < 0.001); no invalid plan in any run |
+| Sample shipment SH-102 (121 boxes) | Instant 70/121 (67.4%) · Optimized **91/121 (74.9%)** · Manual-style 31 (49.9%) |
+| Usability study | SUS **91.1**, 54/54 tasks completed |
+
+## Download the app
+
+The installable build is attached to the latest release: **Releases → ORCA v1.2 → `ORCA_v1.2.apk`**.
+
+## Repository contents
+
+| Folder | Contents |
+|---|---|
+| `flutter_app/lib` | Mobile application: screens, input layer, plan review, reports, local database |
+| `flutter_app/packages/container_loading` | ORCA arrangement engine: 6 algorithms, independent validator, metrics, unit tests, benchmark runner |
+| `flutter_app/test` | Integration tests (instant plan, optimized plan, swap) |
 | `prototype` | Interactive design prototype (HTML/CSS/JavaScript) |
-| `analysis` | Statistical analysis script (Python) and result tables |
-| `sample_data` | SH-102 sample (xlsx/csv) and the collected dataset workbook |
+| `analysis` | Statistical analysis script and result tables |
+| `sample_data` | SH-102 sample shipment (xlsx/csv) and the collected dataset workbook |
 
-## Install the app
-An Android build (APK) is attached to the latest release under **Releases** on this repository page. Download it to an Android phone or drag it onto a running emulator to install.
+## Algorithms
 
-## Run the app from source
-Requires Flutter 3.47+ and an Android emulator or device. Run these commands inside `flutter_app`:
+| Algorithm | Role in ORCA |
+|---|---|
+| Block-Building | Instant plan |
+| Beam Search | Optimized plan |
+| Wall-Building | Manual-style comparison baseline |
+| Single-Start EP, Multi-Start EP, BRKGA | Benchmark comparison only |
+
+## Run from source
+
+Requires Flutter 3.47+ and an emulator or device. Inside `flutter_app`:
+
 ```bash
-flutter create --platforms=android .   # only if android/ is incomplete; keeps lib/ untouched
 flutter pub get
-flutter analyze
-flutter run
+flutter run --release
 ```
 
 ## Tests
+
 ```bash
-cd packages/container_loading && dart test      # 67 engine unit tests
-cd ../.. && flutter test test/planning_test.dart  # SH-102: 70/121 instant, 91/121 optimized
+cd flutter_app/packages/container_loading && dart test   # engine unit tests
+cd ../.. && flutter test                                  # app and integration tests
 ```
 
 ## Comparison with real manual loading
+
 Five published shipments (THAI-1, THAI-2, THAI-3, SALAM-1, KLONG-1) are stored in `packages/container_loading/data/manual_cases.json`.
+
 ```bash
-cd packages/container_loading && dart run bin/manual_compare.dart
+cd flutter_app/packages/container_loading && dart run bin/manual_compare.dart
 ```
 
-## Algorithms in the app
-Instant plan = Block-Building · Optimized plan = Beam Search · Manual-style comparison = Wall-Building (George & Robinson, 1980).
+## Team
+
+Wafaa Alharthi · Ghadah AlGhamdi · Raghad Karkadan · Raneem Abuhehimid · Hasnaa Alqarni

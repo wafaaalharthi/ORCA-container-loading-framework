@@ -1,4 +1,3 @@
-import 'package:container_loading/container_loading.dart' show algorithms;
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -108,11 +107,11 @@ class MoreScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Senior Project 1 · v1.0.0',
+              const Text('ORCA · v1.2.0',
                   textDirection: TextDirection.ltr, style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(context.tr('uj'), style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-              Text(context.tr('engineInfo', {'n': algorithms.length}),
+              Text(context.tr('engineInfo'),
                   style: const TextStyle(color: AppColors.muted, fontSize: 13)),
             ],
           ),

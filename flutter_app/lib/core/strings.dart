@@ -2,10 +2,14 @@
 
 const Map<String, Map<String, String>> kStrings = {
   'en': {
-    'appTitle': 'Senior Project 1',
+    'appTitle': 'ORCA',
     'uj': 'University of Jeddah · Computer Science',
+    'tagline': 'Optimizing Container Space and Loading',
+    'cameraOption': 'By camera',
+    'soon': 'Coming soon',
+    'cameraSoon': 'Camera measurement will be added in the next version. For now, enter the dimensions manually or import a file.',
     'welcomeWhat':
-        'A decision-support platform that plans container loading to save time and optimize space while considering handling constraints.',
+        'ORCA is a decision-support framework that plans container loading to save time and optimize space while considering handling constraints.',
     'signIn': 'Sign in',
     'createAccount': 'Create account',
     'authNote': 'Accounts are stored locally on this device.',
@@ -51,7 +55,7 @@ const Map<String, Map<String, String>> kStrings = {
     'signOutConfirm': 'Do you want to sign out?',
     'cancel': 'Cancel',
     'about': 'About',
-    'engineInfo': 'Loading engine: {n} algorithms',
+    'engineInfo': 'Loading engine: Block-Building · Beam Search',
     'memberSince': 'Member since {date}',
     'newShipment': 'New shipment',
     'shipmentCode': 'Shipment code',
@@ -289,10 +293,14 @@ const Map<String, Map<String, String>> kStrings = {
     'rejectedGroup': '{code}: {reason}',
   },
   'ar': {
-    'appTitle': 'Senior Project 1',
+    'appTitle': 'ORCA',
     'uj': 'جامعة جدة · علوم الحاسب',
+    'tagline': 'تحسين استغلال مساحة الحاوية والتحميل',
+    'cameraOption': 'بالكاميرا',
+    'soon': 'قريبًا',
+    'cameraSoon': 'سيُضاف القياس بالكاميرا في الإصدار القادم. حاليًا أدخل الأبعاد يدويًا أو استورد ملفًا.',
     'welcomeWhat':
-        'منصة لدعم القرار تخطّط لتحميل الحاوية، فتوفّر الوقت وتحسّن استغلال المساحة مع مراعاة قيود المناولة.',
+        'ORCA إطار لدعم القرار يخطّط لتحميل الحاوية، فيوفّر الوقت ويحسّن استغلال المساحة مع مراعاة قيود المناولة.',
     'signIn': 'تسجيل الدخول',
     'createAccount': 'إنشاء حساب',
     'authNote': 'تُحفظ الحسابات محليًا على هذا الجهاز.',
@@ -338,7 +346,7 @@ const Map<String, Map<String, String>> kStrings = {
     'signOutConfirm': 'هل تريد تسجيل الخروج؟',
     'cancel': 'إلغاء',
     'about': 'عن التطبيق',
-    'engineInfo': 'محرك التحميل: {n} خوارزميات',
+    'engineInfo': 'محرك التحميل: Block-Building · Beam Search',
     'memberSince': 'عضو منذ {date}',
     'newShipment': 'شحنة جديدة',
     'shipmentCode': 'رمز الشحنة',

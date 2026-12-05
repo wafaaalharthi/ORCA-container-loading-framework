@@ -1,8 +1,8 @@
 name: container_packing_test
-description: "Senior Project 1 - container loading decision support app."
+description: "ORCA - container loading decision support framework app."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.2.1+4
 
 environment:
   sdk: ^3.13.4
@@ -31,3 +31,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/orca_whale.png
+    - assets/orca_body.png
+    - assets/orca_cube_small.png
+    - assets/orca_cube_big.png
+    - assets/orca_slot_small.png
+    - assets/orca_slot_big.png

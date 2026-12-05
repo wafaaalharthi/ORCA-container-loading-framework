@@ -561,6 +561,66 @@
    ]
   },
   {
+   "id": "CASCADE-HAND-STACK",
+   "source": "Cascade slipsheet manual, p. 104 (hand-stack method)",
+   "group": "MANUAL",
+   "sequence": [
+    {
+     "id": "APPLE-40",
+     "size": [
+      12040,
+      2337,
+      2380
+     ],
+     "door": [
+      2340,
+      2292
+     ],
+     "payload": null
+    }
+   ],
+   "manual": {
+    "containers": [
+     "APPLE-40"
+    ],
+    "boxes": [
+     756
+    ]
+   },
+   "options": {
+    "support": true,
+    "stacking": true,
+    "pressure": false,
+    "fragileBlocksStacking": true
+   },
+   "boxes": [
+    {
+     "type": "CARTON",
+     "qty": 900,
+     "size": [
+      493,
+      437,
+      376
+     ],
+     "rotations": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       1,
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "notes": [
+    "Cartons kept upright (height 376 mm vertical), as in the published hand-stack pattern."
+   ]
+  },
+  {
    "id": "SALAM-1",
    "source": "Salam & Khan (2016), Tables I and III",
    "group": "MANUAL",
@@ -785,6 +845,52 @@
      525
     ],
     "note": "Previous supplier, floor-loaded without pallets, some cartons on their sides. Container = the company's own 40HQ planning envelope (11.93 x 2.315 x 2.60 m). 700 cartons offered so the container is filled to its maximum."
+   },
+   "options": {
+    "support": true,
+    "stacking": true,
+    "pressure": false,
+    "fragileBlocksStacking": true
+   },
+   "boxes": [
+    {
+     "type": "MASTER",
+     "qty": 700,
+     "size": [
+      1010,
+      670,
+      170
+     ]
+    }
+   ]
+  },
+  {
+   "id": "KLONG-1-STD",
+   "source": "Klong Packaging (2026), same carton in a standard 40HC interior",
+   "group": "MANUAL",
+   "sequence": [
+    {
+     "id": "40HC",
+     "size": [
+      12032,
+      2350,
+      2700
+     ],
+     "door": [
+      2340,
+      2597
+     ],
+     "payload": null
+    }
+   ],
+   "manual": {
+    "containers": [
+     "40HC"
+    ],
+    "boxes": [
+     525
+    ],
+    "note": "Same carton as KLONG-1 in the standard 40HC interior used for THAI-1 (secondary check)."
    },
    "options": {
     "support": true,

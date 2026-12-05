@@ -44,7 +44,7 @@ String _en(String key, [Map<String, Object>? a]) =>
 Future<Uint8List> planPdf(Shipment s, PlanOutcome o, Map<String, BoxGroup> groups, Uint8List? viewPng) async {
   const accent = PdfColor.fromInt(0xFF2F6BFF);
   final c = s.container;
-  final doc = pw.Document(title: 'Loading plan ${s.code}', author: 'Senior Project 1');
+  final doc = pw.Document(title: 'Loading plan ${s.code}', author: 'ORCA');
   final now = DateTime.now();
   String two(int n) => n.toString().padLeft(2, '0');
 
@@ -63,7 +63,7 @@ Future<Uint8List> planPdf(Shipment s, PlanOutcome o, Map<String, BoxGroup> group
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(32),
       build: (ctx) => [
-        pw.Text('Senior Project 1 - Loading plan report',
+        pw.Text('ORCA - Loading plan report',
             style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: accent)),
         pw.SizedBox(height: 4),
         pw.Text('Shipment ${s.code} - ${_en(c.titleKey)} - ${_en('mode_${o.mode}')} (${o.algorithm})'),

@@ -17,7 +17,7 @@ class SeniorProjectApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: state,
         builder: (context, _) => MaterialApp(
-          title: 'Senior Project 1',
+          title: 'ORCA',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
           locale: Locale(state.lang),
