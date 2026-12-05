@@ -4,6 +4,12 @@
 
 Senior Project 1 · Group 8 · Computer Science, University of Jeddah · Supervisor: Dr. Enas Jambi · Fall 2026
 
+
+## Team
+
+Wafaa Alharthi · Ghadah AlGhamdi · Raghad Karkadan · Raneem Abuhehimid · Hasnaa Alqarni
+
+
 ---
 
 ## The framework
@@ -72,6 +78,4 @@ Five published shipments (THAI-1, THAI-2, THAI-3, SALAM-1, KLONG-1) are stored i
 cd flutter_app/packages/container_loading && dart run bin/manual_compare.dart
 ```
 
-## Team
 
-Wafaa Alharthi · Ghadah AlGhamdi · Raghad Karkadan · Raneem Abuhehimid · Hasnaa Alqarni
