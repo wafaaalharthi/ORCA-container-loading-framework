@@ -1,6 +1,6 @@
 # ORCA – Optimized Recognition and Container Arrangement
 
-**A decision-support framework for container loading.** ORCA takes a shipment of boxes, recognizes and checks their dimensions, and recommends a feasible, verified arrangement inside a standard container. It respects physical and unloading requirements: door clearance, payload, allowed orientations, floor-only items, full support, stacking limits and unloading order.
+**A Decision-Support Framework for Improving Container Space Utilization and Loading Efficiency.** ORCA takes a shipment of boxes, recognizes and checks their dimensions, and recommends a feasible, verified arrangement inside a standard container. It respects physical and unloading requirements: door clearance, payload, allowed orientations, floor-only items, full support, stacking limits and unloading order.
 
 Senior Project 1 · Group 8 · Computer Science, University of Jeddah · Supervisor: Dr. Enas Jambi · Fall 2026
 
